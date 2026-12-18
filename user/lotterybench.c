@@ -54,9 +54,8 @@ find_slot(struct pstat *ps, int pid)
 static void
 spin(void)
 {
-  volatile uint64 x = 0;
   for (;;)
-    x++;
+    __asm__ volatile("");
 }
 
 // Prints a permille value as a percentage with one decimal place.
