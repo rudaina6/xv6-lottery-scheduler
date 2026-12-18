@@ -153,6 +153,7 @@ UPROGS=\
 	$U/_sync\
 	$U/_tickettest\
 	$U/_lotterytest\
+	$U/_lotterybench\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

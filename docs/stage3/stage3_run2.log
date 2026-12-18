@@ -1,0 +1,524 @@
+Script started on 2026-12-19 00:47:57+05:00 [COMMAND="make qemu CPUS=1" TERM="xterm-256color" TTY="/dev/pts/0" COLUMNS="53" LINES="10"]
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ lotterybench
+lotterybench: 300 ticks per trial, 5 trials per scenario
+scenario 1:1:1
+  trial 1: elapsed 300 ticks, measured 300 ticks
+    child 1 (pid 4, 100 tickets): 100 ticks, share 33.3%
+    child 2 (pid 5, 100 tickets): 104 ticks, share 34.7%
+    child 3 (pid 6, 100 tickets): 96 ticks, share 32.0%
+  trial 2: elapsed 300 ticks, measured 300 ticks
+    child 1 (pid 7, 100 tickets): 101 ticks, share 33.7%
+    child 2 (pid 8, 100 tickets): 90 ticks, share 30.0%
+    child 3 (pid 9, 100 tickets): 109 ticks, share 36.3%
+  trial 3: elapsed 300 ticks, measured 300 ticks
+    child 1 (pid 10, 100 tickets): 113 ticks, share 37.7%
+    child 2 (pid 11, 100 tickets): 94 ticks, share 31.3%
+    child 3 (pid 12, 100 tickets): 93 ticks, share 31.0%
+  trial 4: elapsed 300 ticks, measured 300 ticks
+    child 1 (pid 13, 100 tickets): 88 ticks, share 29.3%
+    child 2 (pid 14, 100 tickets): 106 ticks, share 35.3%
+    child 3 (pid 15, 100 tickets): 106 ticks, share 35.3%
+  trial 5: elapsed 300 ticks, measured 300 ticks
+    child 1 (pid 16, 100 tickets): 91 ticks, share 30.3%
+    child 2 (pid 17, 100 tickets): 106 ticks, share 35.3%
+    child 3 (pid 18, 100 tickets): 103 ticks, share 34.3%
+  summary 1:1:1 over 5 trials:
+    child 1 (100 tickets): expected 33.3%, mean 32.9%, min 29.3%, max 37.7%, mean abs error 2.4%
+    child 2 (100 tickets): expected 33.3%, mean 33.3%, min 30.0%, max 35.3%, mean abs error 2.1%
+    child 3 (100 tickets): expected 33.3%, mean 33.8%, min 31.0%, max 36.3%, mean abs error 1.9%
+scenario 1:2:3
+  trial 1: elapsed 302 ticks, measured 302 ticks
+    child 1 (pid 19, 100 tickets): 41 ticks, share 13.6%
+    child 2 (pid 20, 200 tickets): 106 ticks, share 35.1%
+    child 3 (pid 21, 300 tickets): 155 ticks, share 51.3%
+  trial 2: elapsed 301 ticks, measured 301 ticks
+    child 1 (pid 22, 100 tickets): 51 ticks, share 16.9%
+    child 2 (pid 23, 200 tickets): 86 ticks, share 28.6%
+    child 3 (pid 24, 300 tickets): 164 ticks, share 54.5%
+  trial 3: elapsed 301 ticks, measured 301 ticks
+    child 1 (pid 25, 100 tickets): 46 ticks, share 15.3%
+    child 2 (pid 26, 200 tickets): 97 ticks, share 32.2%
+    child 3 (pid 27, 300 tickets): 158 ticks, share 52.5%
+  trial 4: elapsed 300 ticks, measured 300 ticks
+    child 1 (pid 28, 100 tickets): 44 ticks, share 14.7%
+    child 2 (pid 29, 200 tickets): 99 ticks, share 33.0%
+    child 3 (pid 30, 300 tickets): 157 ticks, share 52.3%
+  trial 5: elapsed 301 ticks, measured 301 ticks
+    child 1 (pid 31, 100 tickets): 58 ticks, share 19.3%
+    child 2 (pid 32, 200 tickets): 95 ticks, share 31.6%
+    child 3 (pid 33, 300 tickets): 148 ticks, share 49.2%
+  summary 1:2:3 over 5 trials:
+    child 1 (100 tickets): expected 16.7%, mean 16.0%, min 13.6%, max 19.3%, mean abs error 1.9%
+    child 2 (200 tickets): expected 33.3%, mean 32.1%, min 28.6%, max 35.1%, mean abs error 1.9%
+    child 3 (300 tickets): expected 50.0%, mean 52.0%, min 49.2%, max 54.5%, mean abs error 2.3%
+lotterybench: done
+$ tickettest
+settickets(50) expected=0 actual=0 PASS
+settickets(1) expected=0 actual=0 PASS
+settickets(1000) expected=0 actual=0 PASS
+settickets(0) expected=-1 actual=-1 PASS
+settickets(-1) expected=-1 actual=-1 PASS
+settickets(1001) expected=-1 actual=-1 PASS
+fork/wait expected=child exit 0 actual=pid 35 wait 35 exit 0 PASS
+$ lotterytest
+PASS default tickets expected=10 actual=10
+settickets(1)
+PASS valid setter return expected=0 actual=0
+PASS stored ticket count expected=1 actual=1
+settickets(1000)
+PASS valid setter return expected=0 actual=0
+PASS stored ticket count expected=1000 actual=1000
+settickets(0)
+PASS invalid setter return expected=-1 actual=-1
+PASS retained ticket count expected=1000 actual=1000
+settickets(-1)
+PASS invalid setter return expected=-1 actual=-1
+PASS retained ticket count expected=1000 actual=1000
+settickets(1001)
+PASS invalid setter return expected=-1 actual=-1
+PASS retained ticket count expected=1000 actual=1000
+PASS unmapped getpinfo address expected=-1 actual=-1
+PASS null getpinfo address expected=-1 actual=-1
+PASS read-only getpinfo destination expected=-1 actual=-1
+PASS parent runtime preloaded expected=7..18446744073709551615 actual=10
+PASS fork ticket inheritance expected=50 actual=50
+PASS fresh child runtime expected=0..2 actual=0
+PASS child runtime preloaded before exec expected=7..18446744073709551615 actual=8
+PASS pre-exec tickets expected=50 actual=50
+PASS exec preserves tickets expected=50 actual=50
+PASS exec preserves runtime expected=8..18446744073709551615 actual=8
+PASS wait returns child PID expected=37 actual=37
+PASS child exit status expected=0 actual=0
+PASS running child runtime delta expected=6..12 actual=12
+PASS pipe-blocked child runtime delta expected=0..1 actual=0
+PASS kill returns success expected=0 actual=0
+PASS wait returns child PID expected=38 actual=38
+PASS child exit status expected=-1 actual=-1
+PASS reaped PID absent expected=-1 actual=-1
+PASS freed slot inuse expected=0 actual=0
+PASS freed slot PID expected=0 actual=0
+PASS freed slot tickets expected=0 actual=0
+PASS freed slot runtime expected=0..0 actual=0
+PASS replacement reuses freed slot expected=3 actual=3
+PASS replacement tickets expected=73 actual=73
+PASS replacement runtime expected=0..2 actual=0
+PASS wait returns child PID expected=40 actual=40
+PASS child exit status expected=0 actual=0
+PASS kill returns success expected=0 actual=0
+PASS wait returns child PID expected=39 actual=39
+PASS child exit status expected=-1 actual=-1
+PASS reaped sleeper PID absent expected=-1 actual=-1
+lotterytest PASS, 0 failed checks
+$ usertests
+usertests starting
+test copyin: OK
+test copyout: OK
+test copyinstr1: OK
+test copyinstr2: OK
+test copyinstr3: OK
+test rwsbrk: OK
+test truncate1: OK
+test truncate2: OK
+test truncate3: [DOK
+test openiput: OK
+test exitiput: OK
+test iput: OK
+test opentest: OK
+test writetest: OK
+test writebig: OK
+test createtest: OK
+test dirtest: OK
+test exectest: OK
+test pipe1: OK
+test killstatus: OK
+test killzero: OK
+test preempt: kill... wait... OK
+test exitwait: OK
+test reparent: OK
+test twochildren: OK
+test forkfork: OK
+test forkforkfork: OK
+test reparent2: OK
+test mem: OK
+test sharedfd: OK
+test fourfiles: OK
+test createdelete: OK
+test unlinkread: OK
+test linktest: OK
+test concreate: OK
+test linkunlink: OK
+test subdir: OK
+test bigwrite: OK
+test bigfile: OK
+test fourteen: OK
+test rmdot: OK
+test dirfile: OK
+test iref: OK
+test forktest: OK
+test sbrkbasic: OK
+test sbrkmuch: OK
+test kernmem: usertrap(): unexpected scause 0xd pid=6514
+            sepc=0x1b44 stval=0x80000000
+usertrap(): unexpected scause 0xd pid=6515
+            sepc=0x1b44 stval=0x8000c350
+usertrap(): unexpected scause 0xd pid=6516
+            sepc=0x1b44 stval=0x800186a0
+usertrap(): unexpected scause 0xd pid=6517
+            sepc=0x1b44 stval=0x800249f0
+usertrap(): unexpected scause 0xd pid=6518
+            sepc=0x1b44 stval=0x80030d40
+usertrap(): unexpected scause 0xd pid=6519
+            sepc=0x1b44 stval=0x8003d090
+usertrap(): unexpected scause 0xd pid=6520
+            sepc=0x1b44 stval=0x800493e0
+usertrap(): unexpected scause 0xd pid=6521
+            sepc=0x1b44 stval=0x80055730
+usertrap(): unexpected scause 0xd pid=6522
+            sepc=0x1b44 stval=0x80061a80
+usertrap(): unexpected scause 0xd pid=6523
+            sepc=0x1b44 stval=0x8006ddd0
+usertrap(): unexpected scause 0xd pid=6524
+            sepc=0x1b44 stval=0x8007a120
+usertrap(): unexpected scause 0xd pid=6525
+            sepc=0x1b44 stval=0x80086470
+usertrap(): unexpected scause 0xd pid=6526
+            sepc=0x1b44 stval=0x800927c0
+usertrap(): unexpected scause 0xd pid=6527
+            sepc=0x1b44 stval=0x8009eb10
+usertrap(): unexpected scause 0xd pid=6528
+            sepc=0x1b44 stval=0x800aae60
+usertrap(): unexpected scause 0xd pid=6529
+            sepc=0x1b44 stval=0x800b71b0
+usertrap(): unexpected scause 0xd pid=6530
+            sepc=0x1b44 stval=0x800c3500
+usertrap(): unexpected scause 0xd pid=6531
+            sepc=0x1b44 stval=0x800cf850
+usertrap(): unexpected scause 0xd pid=6532
+            sepc=0x1b44 stval=0x800dbba0
+usertrap(): unexpected scause 0xd pid=6533
+            sepc=0x1b44 stval=0x800e7ef0
+usertrap(): unexpected scause 0xd pid=6534
+            sepc=0x1b44 stval=0x800f4240
+usertrap(): unexpected scause 0xd pid=6535
+            sepc=0x1b44 stval=0x80100590
+usertrap(): unexpected scause 0xd pid=6536
+            sepc=0x1b44 stval=0x8010c8e0
+usertrap(): unexpected scause 0xd pid=6537
+            sepc=0x1b44 stval=0x80118c30
+usertrap(): unexpected scause 0xd pid=6538
+            sepc=0x1b44 stval=0x80124f80
+usertrap(): unexpected scause 0xd pid=6539
+            sepc=0x1b44 stval=0x801312d0
+usertrap(): unexpected scause 0xd pid=6540
+            sepc=0x1b44 stval=0x8013d620
+usertrap(): unexpected scause 0xd pid=6541
+            sepc=0x1b44 stval=0x80149970
+usertrap(): unexpected scause 0xd pid=6542
+            sepc=0x1b44 stval=0x80155cc0
+usertrap(): unexpected scause 0xd pid=6543
+            sepc=0x1b44 stval=0x80162010
+usertrap(): unexpected scause 0xd pid=6544
+            sepc=0x1b44 stval=0x8016e360
+usertrap(): unexpected scause 0xd pid=6545
+            sepc=0x1b44 stval=0x8017a6b0
+usertrap(): unexpected scause 0xd pid=6546
+            sepc=0x1b44 stval=0x80186a00
+usertrap(): unexpected scause 0xd pid=6547
+            sepc=0x1b44 stval=0x80192d50
+usertrap(): unexpected scause 0xd pid=6548
+            sepc=0x1b44 stval=0x8019f0a0
+usertrap(): unexpected scause 0xd pid=6549
+            sepc=0x1b44 stval=0x801ab3f0
+usertrap(): unexpected scause 0xd pid=6550
+            sepc=0x1b44 stval=0x801b7740
+usertrap(): unexpected scause 0xd pid=6551
+            sepc=0x1b44 stval=0x801c3a90
+usertrap(): unexpected scause 0xd pid=6552
+            sepc=0x1b44 stval=0x801cfde0
+usertrap(): unexpected scause 0xd pid=6553
+            sepc=0x1b44 stval=0x801dc130
+OK
+test MAXVAplus: usertrap(): unexpected scause 0xf pid=6555
+            sepc=0x1bda stval=0x4000000000
+usertrap(): unexpected scause 0xf pid=6556
+            sepc=0x1bda stval=0x8000000000
+usertrap(): unexpected scause 0xf pid=6557
+            sepc=0x1bda stval=0x10000000000
+usertrap(): unexpected scause 0xf pid=6558
+            sepc=0x1bda stval=0x20000000000
+usertrap(): unexpected scause 0xf pid=6559
+            sepc=0x1bda stval=0x40000000000
+usertrap(): unexpected scause 0xf pid=6560
+            sepc=0x1bda stval=0x80000000000
+usertrap(): unexpected scause 0xf pid=6561
+            sepc=0x1bda stval=0x100000000000
+usertrap(): unexpected scause 0xf pid=6562
+            sepc=0x1bda stval=0x200000000000
+usertrap(): unexpected scause 0xf pid=6563
+            sepc=0x1bda stval=0x400000000000
+usertrap(): unexpected scause 0xf pid=6564
+            sepc=0x1bda stval=0x800000000000
+usertrap(): unexpected scause 0xf pid=6565
+            sepc=0x1bda stval=0x1000000000000
+usertrap(): unexpected scause 0xf pid=6566
+            sepc=0x1bda stval=0x2000000000000
+usertrap(): unexpected scause 0xf pid=6567
+            sepc=0x1bda stval=0x4000000000000
+usertrap(): unexpected scause 0xf pid=6568
+            sepc=0x1bda stval=0x8000000000000
+usertrap(): unexpected scause 0xf pid=6569
+            sepc=0x1bda stval=0x10000000000000
+usertrap(): unexpected scause 0xf pid=6570
+            sepc=0x1bda stval=0x20000000000000
+usertrap(): unexpected scause 0xf pid=6571
+            sepc=0x1bda stval=0x40000000000000
+usertrap(): unexpected scause 0xf pid=6572
+            sepc=0x1bda stval=0x80000000000000
+usertrap(): unexpected scause 0xf pid=6573
+            sepc=0x1bda stval=0x100000000000000
+usertrap(): unexpected scause 0xf pid=6574
+            sepc=0x1bda stval=0x200000000000000
+usertrap(): unexpected scause 0xf pid=6575
+            sepc=0x1bda stval=0x400000000000000
+usertrap(): unexpected scause 0xf pid=6576
+            sepc=0x1bda stval=0x800000000000000
+usertrap(): unexpected scause 0xf pid=6577
+            sepc=0x1bda stval=0x1000000000000000
+usertrap(): unexpected scause 0xf pid=6578
+            sepc=0x1bda stval=0x2000000000000000
+usertrap(): unexpected scause 0xf pid=6579
+            sepc=0x1bda stval=0x4000000000000000
+usertrap(): unexpected scause 0xf pid=6580
+            sepc=0x1bda stval=0x8000000000000000
+OK
+test sbrkfail: OK
+test sbrkarg: OK
+test validatetest: OK
+test bsstest: OK
+test bigargtest: OK
+test argptest: OK
+test stacktest: usertrap(): unexpected scause 0xd pid=6600
+            sepc=0x1c2e stval=0x10ea0
+OK
+test nowrite: usertrap(): unexpected scause 0xf pid=6602
+            sepc=0x1cd8 stval=0x0
+usertrap(): unexpected scause 0xf pid=6603
+            sepc=0x1cd8 stval=0x80000000
+usertrap(): unexpected scause 0xf pid=6604
+            sepc=0x1cd8 stval=0x3fffffe000
+usertrap(): unexpected scause 0xf pid=6605
+            sepc=0x1cd8 stval=0x3ffffff000
+usertrap(): unexpected scause 0xf pid=6606
+            sepc=0x1cd8 stval=0x4000000000
+usertrap(): unexpected scause 0xf pid=6607
+            sepc=0x1cd8 stval=0xffffffffffffffff
+OK
+test pgbug: OK
+test sbrkbugs: usertrap(): unexpected scause 0xc pid=6610
+            sepc=0x5800 stval=0x5800
+usertrap(): unexpected scause 0xc pid=6611
+            sepc=0x5800 stval=0x5800
+usertrap(): unexpected scause 0xd pid=6612
+            sepc=0x574c stval=0x11eb8
+OK
+test sbrklast: OK
+test sbrk8000: OK
+test badarg: OK
+test lazy_alloc: OK
+test lazy_unmap: usertrap(): unexpected scause 0xf pid=6618
+            sepc=0x4a3e stval=0x13000
+usertrap(): unexpected scause 0xf pid=6619
+            sepc=0x4a3e stval=0x1013000
+usertrap(): unexpected scause 0xf pid=6620
+            sepc=0x4a3e stval=0x2013000
+usertrap(): unexpected scause 0xf pid=6621
+            sepc=0x4a3e stval=0x3013000
+usertrap(): unexpected scause 0xf pid=6622
+            sepc=0x4a3e stval=0x4013000
+usertrap(): unexpected scause 0xf pid=6623
+            sepc=0x4a3e stval=0x5013000
+usertrap(): unexpected scause 0xf pid=6624
+            sepc=0x4a3e stval=0x6013000
+usertrap(): unexpected scause 0xf pid=6625
+            sepc=0x4a3e stval=0x7013000
+usertrap(): unexpected scause 0xf pid=6626
+            sepc=0x4a3e stval=0x8013000
+usertrap(): unexpected scause 0xf pid=6627
+            sepc=0x4a3e stval=0x9013000
+usertrap(): unexpected scause 0xf pid=6628
+            sepc=0x4a3e stval=0xa013000
+usertrap(): unexpected scause 0xf pid=6629
+            sepc=0x4a3e stval=0xb013000
+usertrap(): unexpected scause 0xf pid=6630
+            sepc=0x4a3e stval=0xc013000
+usertrap(): unexpected scause 0xf pid=6631
+            sepc=0x4a3e stval=0xd013000
+usertrap(): unexpected scause 0xf pid=6632
+            sepc=0x4a3e stval=0xe013000
+usertrap(): unexpected scause 0xf pid=6633
+            sepc=0x4a3e stval=0xf013000
+usertrap(): unexpected scause 0xf pid=6634
+            sepc=0x4a3e stval=0x10013000
+usertrap(): unexpected scause 0xf pid=6635
+            sepc=0x4a3e stval=0x11013000
+usertrap(): unexpected scause 0xf pid=6636
+            sepc=0x4a3e stval=0x12013000
+usertrap(): unexpected scause 0xf pid=6637
+            sepc=0x4a3e stval=0x13013000
+usertrap(): unexpected scause 0xf pid=6638
+            sepc=0x4a3e stval=0x14013000
+usertrap(): unexpected scause 0xf pid=6639
+            sepc=0x4a3e stval=0x15013000
+usertrap(): unexpected scause 0xf pid=6640
+            sepc=0x4a3e stval=0x16013000
+usertrap(): unexpected scause 0xf pid=6641
+            sepc=0x4a3e stval=0x17013000
+usertrap(): unexpected scause 0xf pid=6642
+            sepc=0x4a3e stval=0x18013000
+usertrap(): unexpected scause 0xf pid=6643
+            sepc=0x4a3e stval=0x19013000
+usertrap(): unexpected scause 0xf pid=6644
+            sepc=0x4a3e stval=0x1a013000
+usertrap(): unexpected scause 0xf pid=6645
+            sepc=0x4a3e stval=0x1b013000
+usertrap(): unexpected scause 0xf pid=6646
+            sepc=0x4a3e stval=0x1c013000
+usertrap(): unexpected scause 0xf pid=6647
+            sepc=0x4a3e stval=0x1d013000
+usertrap(): unexpected scause 0xf pid=6648
+            sepc=0x4a3e stval=0x1e013000
+usertrap(): unexpected scause 0xf pid=6649
+            sepc=0x4a3e stval=0x1f013000
+usertrap(): unexpected scause 0xf pid=6650
+            sepc=0x4a3e stval=0x20013000
+usertrap(): unexpected scause 0xf pid=6651
+            sepc=0x4a3e stval=0x21013000
+usertrap(): unexpected scause 0xf pid=6652
+            sepc=0x4a3e stval=0x22013000
+usertrap(): unexpected scause 0xf pid=6653
+            sepc=0x4a3e stval=0x23013000
+usertrap(): unexpected scause 0xf pid=6654
+            sepc=0x4a3e stval=0x24013000
+usertrap(): unexpected scause 0xf pid=6655
+            sepc=0x4a3e stval=0x25013000
+usertrap(): unexpected scause 0xf pid=6656
+            sepc=0x4a3e stval=0x26013000
+usertrap(): unexpected scause 0xf pid=6657
+            sepc=0x4a3e stval=0x27013000
+usertrap(): unexpected scause 0xf pid=6658
+            sepc=0x4a3e stval=0x28013000
+usertrap(): unexpected scause 0xf pid=6659
+            sepc=0x4a3e stval=0x29013000
+usertrap(): unexpected scause 0xf pid=6660
+            sepc=0x4a3e stval=0x2a013000
+usertrap(): unexpected scause 0xf pid=6661
+            sepc=0x4a3e stval=0x2b013000
+usertrap(): unexpected scause 0xf pid=6662
+            sepc=0x4a3e stval=0x2c013000
+usertrap(): unexpected scause 0xf pid=6663
+            sepc=0x4a3e stval=0x2d013000
+usertrap(): unexpected scause 0xf pid=6664
+            sepc=0x4a3e stval=0x2e013000
+usertrap(): unexpected scause 0xf pid=6665
+            sepc=0x4a3e stval=0x2f013000
+usertrap(): unexpected scause 0xf pid=6666
+            sepc=0x4a3e stval=0x30013000
+usertrap(): unexpected scause 0xf pid=6667
+            sepc=0x4a3e stval=0x31013000
+usertrap(): unexpected scause 0xf pid=6668
+            sepc=0x4a3e stval=0x32013000
+usertrap(): unexpected scause 0xf pid=6669
+            sepc=0x4a3e stval=0x33013000
+usertrap(): unexpected scause 0xf pid=6670
+            sepc=0x4a3e stval=0x34013000
+usertrap(): unexpected scause 0xf pid=6671
+            sepc=0x4a3e stval=0x35013000
+usertrap(): unexpected scause 0xf pid=6672
+            sepc=0x4a3e stval=0x36013000
+usertrap(): unexpected scause 0xf pid=6673
+            sepc=0x4a3e stval=0x37013000
+usertrap(): unexpected scause 0xf pid=6674
+            sepc=0x4a3e stval=0x38013000
+usertrap(): unexpected scause 0xf pid=6675
+            sepc=0x4a3e stval=0x39013000
+usertrap(): unexpected scause 0xf pid=6676
+            sepc=0x4a3e stval=0x3a013000
+usertrap(): unexpected scause 0xf pid=6677
+            sepc=0x4a3e stval=0x3b013000
+usertrap(): unexpected scause 0xf pid=6678
+            sepc=0x4a3e stval=0x3c013000
+usertrap(): unexpected scause 0xf pid=6679
+            sepc=0x4a3e stval=0x3d013000
+usertrap(): unexpected scause 0xf pid=6680
+            sepc=0x4a3e stval=0x3e013000
+usertrap(): unexpected scause 0xf pid=6681
+            sepc=0x4a3e stval=0x3f013000
+OK
+test lazy_copy: OK
+test lazy_copyinstr: OK
+test lazy_sbrk: OK
+test partial_write: OK
+test unlinkcwd: OK
+usertests slow tests starting
+test bigdir: OK
+test manywrites: OK
+test badwrite: OK
+test execout: OK
+test diskfull: balloc: out of blocks
+balloc: out of blocks
+OK
+test outofinodes: ialloc: no inodes
+OK
+ALL TESTS PASSED
+$ script -q -c "make qemu CPUS=1" ~/stage3_run3.log
+exec [Dscript failed
+$ lotterybench 1000 3
+lotterybench: 1000 ticks per trial, 3 trials per scenario
+scenario 1:1:1
+  trial 1: elapsed 1000 ticks, measured 1000 ticks
+    child 1 (pid 6714, 100 tickets): 357 ticks, share 35.7%
+    child 2 (pid 6715, 100 tickets): 332 ticks, share 33.2%
+    child 3 (pid 6716, 100 tickets): 311 ticks, share 31.1%
+  trial 2: elapsed 1001 ticks, measured 1001 ticks
+    child 1 (pid 6717, 100 tickets): 339 ticks, share 33.9%
+    child 2 (pid 6718, 100 tickets): 340 ticks, share 34.0%
+    child 3 (pid 6719, 100 tickets): 322 ticks, share 32.2%
+  trial 3: elapsed 1001 ticks, measured 1001 ticks
+    child 1 (pid 6720, 100 tickets): 318 ticks, share 31.8%
+    child 2 (pid 6721, 100 tickets): 322 ticks, share 32.2%
+    child 3 (pid 6722, 100 tickets): 361 ticks, share 36.1%
+  summary 1:1:1 over 3 trials:
+    child 1 (100 tickets): expected 33.3%, mean 33.8%, min 31.8%, max 35.7%, mean abs error 1.5%
+    child 2 (100 tickets): expected 33.3%, mean 33.1%, min 32.2%, max 34.0%, mean abs error 0.6%
+    child 3 (100 tickets): expected 33.3%, mean 33.1%, min 31.1%, max 36.1%, mean abs error 2.0%
+scenario 1:2:3
+  trial 1: elapsed 1001 ticks, measured 1001 ticks
+    child 1 (pid 6723, 100 tickets): 156 ticks, share 15.6%
+    child 2 (pid 6724, 200 tickets): 342 ticks, share 34.2%
+    child 3 (pid 6725, 300 tickets): 503 ticks, share 50.2%
+  trial 2: elapsed 1002 ticks, measured 1002 ticks
+    child 1 (pid 6726, 100 tickets): 154 ticks, share 15.4%
+    child 2 (pid 6727, 200 tickets): 359 ticks, share 35.8%
+    child 3 (pid 6728, 300 tickets): 489 ticks, share 48.8%
+  trial 3: elapsed 1000 ticks, measured 1000 ticks
+    child 1 (pid 6729, 100 tickets): 173 ticks, share 17.3%
+    child 2 (pid 6730, 200 tickets): 332 ticks, share 33.2%
+    child 3 (pid 6731, 300 tickets): 495 ticks, share 49.5%
+  summary 1:2:3 over 3 trials:
+    child 1 (100 tickets): expected 16.7%, mean 16.1%, min 15.4%, max 17.3%, mean abs error 1.0%
+    child 2 (200 tickets): expected 33.3%, mean 34.4%, min 33.2%, max 35.8%, mean abs error 1.2%
+    child 3 (300 tickets): expected 50.0%, mean 49.5%, min 48.8%, max 50.2%, mean abs error 0.6%
+lotterybench: done
+$ grep -a "summary\|expected\|PASS\|FAIL\|ALL TESTS" ~/stage3_run2.log ~/stage3_run3.log
+exec PASS\ failed
+exec expected\ failed
+exec ALL failed
+exec FAIL\ failed
+$ QEMU: Terminated
+
+Script done on 2026-12-19 01:13:55+05:00 [COMMAND_EXIT_CODE="0"]
