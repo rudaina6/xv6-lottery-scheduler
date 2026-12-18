@@ -12,6 +12,9 @@ struct proc proc[NPROC];
 
 struct proc *initproc;
 
+static struct spinlock rng_lock;
+static uint32 rng_state = 2463534242U;
+
 int nextpid = 1;
 struct spinlock pid_lock;
 
@@ -49,6 +52,7 @@ procinit(void)
 {
   struct proc *p;
 
+  initlock(&rng_lock, "lottery");
   initlock(&pid_lock, "nextpid");
   initlock(&wait_lock, "wait_lock");
   for (p = proc; p < &proc[NPROC]; p++) {
@@ -123,6 +127,7 @@ allocproc(void)
 
 found:
   p->pid = allocpid();
+  p->tickets = DEFAULT_TICKETS;
   p->state = USED;
 
   // Allocate a trapframe page.
@@ -163,6 +168,7 @@ freeproc(struct proc *p)
   p->pagetable = 0;
   p->sz = 0;
   p->pid = 0;
+  p->tickets = 0;
   p->name[0] = 0;
   p->chan = 0;
   p->killed = 0;
@@ -262,6 +268,11 @@ kfork(void)
   struct proc *np;
   struct proc *p = myproc();
 
+  // Read the parent before allocproc takes the child lock.
+  acquire(&p->lock);
+  int tickets = p->tickets;
+  release(&p->lock);
+
   // Allocate process.
   if ((np = allocproc()) == 0) {
     return -1;
@@ -274,6 +285,7 @@ kfork(void)
     return -1;
   }
   np->sz = p->sz;
+  np->tickets = tickets;
 
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
@@ -418,6 +430,32 @@ kwait(uint64 addr)
   }
 }
 
+// Xorshift32 visits every nonzero uint32. Caller holds rng_lock.
+static uint32
+random32(void)
+{
+  rng_state ^= rng_state << 13;
+  rng_state ^= rng_state >> 17;
+  rng_state ^= rng_state << 5;
+  return rng_state;
+}
+
+// For total > 0, keep only complete groups of total outcomes.
+static uint32
+drawticket(uint32 total)
+{
+  const uint32 m = 4294967295U;
+  uint32 limit = m - m % total;
+  uint32 r;
+
+  acquire(&rng_lock);
+  do {
+    r = random32() - 1;
+  } while (r >= limit);
+  release(&rng_lock);
+  return r % total;
+}
+
 // Per-CPU process scheduler.
 // Each CPU calls scheduler() after setting itself up.
 // Scheduler never returns.  It loops, doing:
@@ -441,10 +479,25 @@ scheduler(void)
     intr_on();
     intr_off();
 
-    int found = 0;
+    uint32 total = 0;
     for (p = proc; p < &proc[NPROC]; p++) {
       acquire(&p->lock);
-      if (p->state == RUNNABLE) {
+      if (p->state == RUNNABLE)
+        total += p->tickets;
+      release(&p->lock);
+    }
+    if (total == 0) {
+      asm volatile("wfi");
+      continue;
+    }
+
+    uint32 winner = drawticket(total);
+    uint32 cumulative = 0;
+    for (p = proc; p < &proc[NPROC]; p++) {
+      acquire(&p->lock);
+      if (p->state == RUNNABLE)
+        cumulative += p->tickets;
+      if (p->state == RUNNABLE && winner < cumulative) {
         // Switch to chosen process.  It is the process's job
         // to release its lock and then reacquire it
         // before jumping back to us.
@@ -458,14 +511,12 @@ scheduler(void)
         // Process is done running for now.
         // It should have changed its p->state before coming back.
         c->proc = 0;
-        found = 1;
+        release(&p->lock);
+        break;
       }
       release(&p->lock);
     }
-    if (found == 0) {
-      // nothing to run; stop running on this core until an interrupt.
-      asm volatile("wfi");
-    }
+    // Another CPU may have removed the winner. Always start a fresh round.
   }
 }
 
