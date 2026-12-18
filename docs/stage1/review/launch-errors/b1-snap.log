@@ -1,0 +1,10 @@
+qemu-system-riscv64 -snapshot -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+qemu-system-riscv64: -drive file=fs.img,if=none,format=raw,id=x0: Could not open temporary file '/var/tmp/vl.FGGO03': Read-only file system
+make: *** [Makefile:184: qemu] Error 1
+Traceback (most recent call last):
+  File "/tmp/stage1.9Z16hk/b1-snap/../snap.py", line 16, in <module>
+    prompt(30)
+  File "/tmp/stage1.9Z16hk/b1-snap/../snap.py", line 11, in prompt
+    if not b:raise RuntimeError
+             ^^^^^^^^^^^^^^^^^^
+RuntimeError

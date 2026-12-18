@@ -6,8 +6,13 @@ Confirm section, group ID, full names, CMS IDs and instructor revision before su
 Provisional baseline [MIT xv6-RISC-V](https://github.com/mit-pdos/xv6-riscv/commit/f780d7850765d74cbdcd1fff4b822d8829f7c9bd)
 from the clean Assignment 1 riscv branch. Local main marks that baseline.
 See LICENSE and the original README for upstream attribution.
-Tested under Ubuntu 24.04.5 LTS on WSL with riscv64-unknown-elf-gcc 13.2.0,
-QEMU 8.2.2, GNU make, Perl, bc and host C compiler.
+Instructor approval of this revision remains unconfirmed. Stage 1 code is
+in `11c8a7ffff5e4236fd45e1e69ee60980d8c1bab4` on `feature/lottery-scheduler`.
+Local main does not yet contain it.
+
+Verified on Ubuntu 24.04.5 LTS, WSL2 6.6.87.1-microsoft-standard-WSL2,
+riscv64-unknown-elf-gcc 13.2.0, QEMU 8.2.2 and GNU Make 4.3.
+The build also uses Perl, bc and a host C compiler.
 
 ## Reproduce
 
@@ -28,10 +33,13 @@ usertests preempt
 usertests exectest
 usertests forkfork
 tickettest
+usertests
 ```
 
 Exit with Ctrl-A then x. Run `make qemu` and repeat for the original
-three-CPU smoke check. Use one CPU for scheduling experiments.
+three-CPU default. For controlled experiments always use `make qemu CPUS=1`.
+The final bare `usertests` runs the full suite including slow tests.
+When comparing with the baseline, skip both tickettest commands.
 See [handover and captured results](docs/stage1/HANDOVER.md).
 
 ## What changed
@@ -80,3 +88,32 @@ preventing duplicate dispatch. A missed draw triggers a fresh round.
 The scans do not provide an atomic multicore snapshot, so exact multicore
 probabilities are unspecified. Two scans cost O(NPROC) and the shared
 generator can contend. Lottery scheduling gives no bounded waiting time.
+
+## Verification on 18 December 2026
+
+| Kernel | CPUS | Standard disk | QEMU snapshot repeat |
+|---|---:|---:|---:|
+| Baseline | 1 | 74/74 | 74/74 |
+| Lottery | 1 | 74/74 | 74/74 |
+| Baseline | 3 | 74/74 | 74/74 |
+| Lottery | 3 | 74/74 | 74/74 |
+
+All eight full runs returned to the shell with ALL TESTS PASSED.
+Each lottery guest also passed all seven tickettest checks twice.
+Four earlier snapshot launches failed before boot because /var/tmp was
+read-only. A writable TMPDIR resolved that host error.
+See [original logs and methods](docs/stage1/review/README.md) and the
+[historical code review](docs/stage1/review/STAGE1_REVIEW.md).
+
+* The period check confirmed 2^32−1 states. A host check covered all
+  64,000 possible positive totals. Forcing the largest raw value triggered
+  rejection for 63,985 totals and acceptance for the remaining 15.
+* GDB showed default 10, retention of 1000 after invalid requests, child
+  inheritance of 1000, preservation of an injected 37 through exec, and
+  cleanup to zero followed by reallocation at 10.
+* The lock and interrupt audit found no unprotected ticket access, lock
+  leak or change to timer-driven preemption. The winning process lock
+  alone crosses swtch. The PRNG lock is released before the second scan.
+
+These checks cover functional behavior. They do not measure CPU shares
+or rule out every multicore interleaving. See the handover for stage ownership.
