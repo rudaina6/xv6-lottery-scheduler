@@ -1,4 +1,7 @@
 #define NPROC       64                // maximum number of processes
+#define DEFAULT_TICKETS 10
+#define MIN_TICKETS 1
+#define MAX_TICKETS 1000
 #define NCPU        8                 // maximum number of CPUs
 #define NOFILE      16                // open files per process
 #define NFILE       100               // open files per system
