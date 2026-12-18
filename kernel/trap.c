@@ -78,11 +78,12 @@ usertrap(void)
     setkilled(p);
   }
 
+  int preempt = which_dev == 2 && account_runtime_tick(p);
   if (killed(p))
     kexit(-1);
 
   // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2)
+  if (preempt)
     yield();
 
   prepare_return();
@@ -154,7 +155,7 @@ kerneltrap()
   }
 
   // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2 && myproc() != 0)
+  if (which_dev == 2 && account_runtime_tick(myproc()))
     yield();
 
   // the yield() may have caused some traps to occur,

@@ -1,0 +1,44 @@
+18 December 2026
+Clean build commands: make clean; make -j4 kernel/kernel fs.img
+6.18.58.1-microsoft-standard-WSL2
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+GNU Make 4.3
+clang-format 23.1.8, repository-wide dry run passed
+GDB 15.1 confirmed user, kernel and idle timer paths
+
+SHA-256 of the Stage 1 build at 285a94420490f742e88fec164d2601f4ded8ca93
+b284b227c27edf912d3a87e398070e88f719567fe3d1f67d1c1292c0cc23059b  kernel/kernel
+7719f2c01297cc9fc8cda4ca753eec03c6b7e744971955fabc5d7bd88a71c225  fs.img
+
+SHA-256 of the Stage 2 build before QEMU started
+66d40a5d1463b3cd826fef0e69a25991adb65ec8d0c3ab5eeae42876cbd588f1  kernel/kernel
+cd53ac5dfcc30aa996422691dd11ffcdf919f45b91ee0912290da1ba6a9eda42  fs.img
+
+Stage 1 smoke, CPUS=1
+echo lottery: 1/1
+ls: 1/1
+tickettest: 7/7
+
+Stage 2, CPUS=1
+echo lottery: 1/1
+ls: 1/1
+tickettest: 7/7
+lotterytest: 42/42 assertions
+usertests preempt: 1/1
+usertests exectest: 1/1
+usertests forkfork: 1/1
+tickettest: 7/7
+lotterytest: 42/42 assertions
+usertests: 74/74
+
+Stage 2 compatibility, CPUS=3
+echo lottery: 1/1
+ls: 1/1
+tickettest: 7/7
+usertests preempt: 1/1
+usertests exectest: 1/1
+usertests forkfork: 1/1
+tickettest: 7/7
+usertests: 74/74

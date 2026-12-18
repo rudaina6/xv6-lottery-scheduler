@@ -88,6 +88,7 @@ struct proc {
   int killed;           // If non-zero, have been killed
   int xstate;           // Exit status to be returned to parent's wait
   int tickets;          // Lottery weight
+  uint64 runtime_ticks; // Timer interrupts while running
   int pid;              // Process ID
 
   // wait_lock must be held when using this:

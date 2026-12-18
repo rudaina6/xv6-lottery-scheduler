@@ -5,6 +5,7 @@
 #include "memlayout.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "pstat.h"
 #include "vm.h"
 
 uint64
@@ -124,4 +125,24 @@ sys_settickets(void)
   p->tickets = n;
   release(&p->lock);
   return 0;
+}
+
+uint64
+sys_getpinfo(void)
+{
+  uint64 addr;
+  argaddr(0, &addr);
+  struct proc *p = myproc();
+  _Static_assert(sizeof(struct pstat) <= PGSIZE, "pstat must fit in one page");
+  if (addr == 0 || addr >= p->sz || sizeof(struct pstat) > p->sz - addr)
+    return -1;
+
+  struct pstat *info = kalloc();
+  if (info == 0)
+    return -1;
+  memset(info, 0, sizeof(*info));
+  procsnapshot(info);
+  int result = copyout(p->pagetable, p->sz, addr, (char *)info, sizeof(*info));
+  kfree(info);
+  return result;
 }

@@ -1,0 +1,9 @@
+0x0000000000001000 in ?? ()
+PASS kerneltrap (idle) idle p=0 return=0
+PASS kerneltrap PID=1 RUNNING counter=0->1, return=1
+PASS usertrap PID=4 RUNNING counter=0->1, return=1
+PASS user timer, kernel timer, and idle paths
+
+Breakpoint -4, 0x00000000800027ca in usertrap () at kernel/trap.c:81
+81	  int preempt = which_dev == 2 && account_runtime_tick(p);
+[Inferior 1 (process 1) detached]
