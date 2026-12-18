@@ -27,25 +27,20 @@ class QEMU(object):
         q = ["make", "qemu"]
         self.proc = subprocess.Popen(q, stdin=subprocess.PIPE,
                                       stdout=subprocess.PIPE,
-                                      stderr=subprocess.STDOUT)
+                                      stderr=subprocess.STDOUT,
+                                      start_new_session=True)
         os.set_blocking(self.proc.stdout.fileno(), False)
         self.output = ""
         self.outbytes = bytearray()
         self.reported = 0
-        time.sleep(1)
+        self.monitor(r'^\$ ', timeout=30)
 
     def reset_fs(self):
-        try:
-            run(["rm", "-f", "fs.img"], check=True)
-            run(["make", "fs.img"], check=True)
-        except subprocess.CalledProcessError as e:
-            print(f"Command failed with exit code {e.returncode}")
+        run(["rm", "-f", "fs.img"], check=True)
+        run(["make", "fs.img"], check=True)
 
     def build_xv6(self):
-        try:
-            run(["make", "kernel/kernel"], check=True)
-        except subprocess.CalledProcessError as e:
-            print(f"Command failed with exit code {e.returncode}")
+        run(["make", "kernel/kernel"], check=True)
 
     def save_output(self):
       try:
@@ -69,9 +64,19 @@ class QEMU(object):
             sys.exit(1)
         print("kill", kids[0])
         os.kill(kids[0], signal.SIGKILL)
+        self.proc.wait(timeout=10)
 
     def stop(self):
-        self.proc.terminate()
+        if self.proc.poll() is None:
+            try:
+                self.cmd(b"\x01x")
+                self.proc.wait(timeout=5)
+            except (BrokenPipeError, subprocess.TimeoutExpired):
+                try:
+                    os.killpg(self.proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                self.proc.wait()
 
     def read(self):
         while True:
@@ -88,7 +93,9 @@ class QEMU(object):
         return self.output.splitlines()
 
     def error(self, *regexps):
+        self.read()
         print("FAIL: match failed", regexps)
+        print(self.output[-8000:])
         self.save_output()
         self.stop()
         sys.exit(1)
@@ -116,17 +123,16 @@ class QEMU(object):
         self.reported = end
 
     def monitor(self, *regexps, progress="", timeout):
-        deadline = time.time() + timeout
+        deadline = time.monotonic() + timeout
         while True:
-            time.sleep(1)
-            timeleft = deadline - time.time()
-            if timeleft < 0:
-                self.error(*regexps)
             self.read()
             if progress:
                 self.progress(progress)
             if self.match(*regexps, exit=False):
                 return
+            if self.proc.poll() is not None or time.monotonic() >= deadline:
+                self.error(*regexps)
+            time.sleep(0.1)
 
 def crash_log():
     q = QEMU(True)
@@ -137,8 +143,6 @@ def crash_log():
 
 def recover_log():
     q = QEMU()
-    time.sleep(2)
-    q.read()
     ok = q.match('^recovering', exit=False)
     if ok:
         q.cmd("ls\n")

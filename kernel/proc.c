@@ -4,6 +4,7 @@
 #include "riscv.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "pstat.h"
 #include "defs.h"
 
 struct cpu cpus[NCPU];
@@ -128,6 +129,7 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->tickets = DEFAULT_TICKETS;
+  p->runtime_ticks = 0;
   p->state = USED;
 
   // Allocate a trapframe page.
@@ -169,6 +171,7 @@ freeproc(struct proc *p)
   p->sz = 0;
   p->pid = 0;
   p->tickets = 0;
+  p->runtime_ticks = 0;
   p->name[0] = 0;
   p->chan = 0;
   p->killed = 0;
@@ -545,6 +548,40 @@ sched(void)
   intena = mycpu()->intena;
   swtch(&p->context, &mycpu()->context);
   mycpu()->intena = intena;
+}
+
+// Timer traps can only interrupt code with interrupts enabled.
+// Spinlocks disable interrupts, so the interrupted CPU owns no spinlock.
+int
+account_runtime_tick(struct proc *p)
+{
+  if (p == 0)
+    return 0;
+
+  acquire(&p->lock);
+  int running = p->state == RUNNING;
+  if (running)
+    p->runtime_ticks++;
+  release(&p->lock);
+  return running;
+}
+
+// The caller provides a zeroed snapshot. Each occupied slot is sampled under
+// its own lock, so observations of different slots can come from different ticks.
+void
+procsnapshot(struct pstat *info)
+{
+  for (int i = 0; i < NPROC; i++) {
+    struct proc *p = &proc[i];
+    acquire(&p->lock);
+    if (p->state != UNUSED) {
+      info->inuse[i] = 1;
+      info->pid[i] = p->pid;
+      info->tickets[i] = p->tickets;
+      info->runtime_ticks[i] = p->runtime_ticks;
+    }
+    release(&p->lock);
+  }
 }
 
 // Give up the CPU for one scheduling round.

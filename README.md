@@ -3,12 +3,13 @@
 Stage 1 owner Rudaina. Hiba owns Stage 2 and Aiman owns Stage 3.
 Confirm section, group ID, full names, CMS IDs and instructor revision before submission.
 
-Provisional baseline [MIT xv6-RISC-V](https://github.com/mit-pdos/xv6-riscv/commit/f780d7850765d74cbdcd1fff4b822d8829f7c9bd)
-from the clean Assignment 1 riscv branch. Local main marks that baseline.
+The project starts from [MIT xv6-RISC-V](https://github.com/mit-pdos/xv6-riscv/commit/f780d7850765d74cbdcd1fff4b822d8829f7c9bd)
+from the clean Assignment 1 riscv branch. Rudaina's Stage 2 handover records
+instructor approval of that baseline and the Stage 1 merge at `804b035a`.
 See LICENSE and the original README for upstream attribution.
-Instructor approval of this revision remains unconfirmed. Stage 1 code is
-in `11c8a7ffff5e4236fd45e1e69ee60980d8c1bab4` on `feature/lottery-scheduler`.
-Local main does not yet contain it.
+
+See the [Stage 2 handover](docs/stage2/HANDOVER.md) for CPU tick accounting,
+`getpinfo()`, and `lotterytest`.
 
 Verified on Ubuntu 24.04.5 LTS, WSL2 6.6.87.1-microsoft-standard-WSL2,
 riscv64-unknown-elf-gcc 13.2.0, QEMU 8.2.2 and GNU Make 4.3.
@@ -16,7 +17,7 @@ The build also uses Perl, bc and a host C compiler.
 
 ## Reproduce
 
-From the project xv6-riscv directory on feature/lottery-scheduler run
+From the project xv6-riscv directory run
 
 ```sh
 make clean
@@ -29,17 +30,20 @@ At the xv6 shell run
 echo lottery
 ls
 tickettest
+lotterytest
 usertests preempt
 usertests exectest
 usertests forkfork
 tickettest
+lotterytest
 usertests
 ```
 
-Exit with Ctrl-A then x. Run `make qemu` and repeat for the original
-three-CPU default. For controlled experiments always use `make qemu CPUS=1`.
+Exit with Ctrl-A then x. For three-CPU compatibility checks, use `make qemu`
+and run `tickettest` and `usertests`. Use `make qemu CPUS=1` for
+`lotterytest` and controlled experiments.
 The final bare `usertests` runs the full suite including slow tests.
-When comparing with the baseline, skip both tickettest commands.
+When comparing with the original xv6 baseline, skip both lottery-specific commands.
 See [handover and captured results](docs/stage1/HANDOVER.md).
 
 ## What changed
@@ -71,8 +75,8 @@ to the second process (10–29).
 
 The winning lock covers the RUNNING transition and swtch handoff. On
 return the scheduler restores intena to zero, clears c->proc, releases
-the lock and starts a new draw. Timer handling and quantum are unchanged.
-Tickets change selection probability, never slice length.
+the lock and starts a new draw. Stage 2 accounts timer ticks before preemption and
+retains the existing timer interval. Tickets change selection probability.
 
 random32 uses uint32 Xorshift32 seeded once with 2463534242U and XOR
 shifts left 13, right 17 and left 5. A dedicated spinlock serializes
@@ -89,7 +93,7 @@ The scans do not provide an atomic multicore snapshot, so exact multicore
 probabilities are unspecified. Two scans cost O(NPROC) and the shared
 generator can contend. Lottery scheduling gives no bounded waiting time.
 
-## Verification on 18 December 2026
+## Stage 1 verification on 18 December 2026
 
 | Kernel | CPUS | Standard disk | QEMU snapshot repeat |
 |---|---:|---:|---:|
