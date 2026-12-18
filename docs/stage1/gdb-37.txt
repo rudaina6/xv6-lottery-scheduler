@@ -1,0 +1,21 @@
+0x0000000000001000 in ?? ()
+Breakpoint 1 at 0x8000483a: file kernel/exec.c, line 29.
+Breakpoint 2 at 0x80004b24: file kernel/exec.c, line 140.
+Breakpoint 3 at 0x80002b5c: file kernel/sysproc.c, line 116.
+Breakpoint 4 at 0x80001ac6: file kernel/proc.c, line 176.
+exec /init before=10
+exec init after=10
+exec sh before=10
+exec sh after=10
+exec tickettest before=37
+exec tickettest after=37
+pid=3 before settickets(50) tickets=37
+pid=3 before settickets(1) tickets=50
+pid=3 before settickets(1000) tickets=1
+pid=3 before settickets(0) tickets=1000
+pid=3 before settickets(-1) tickets=1000
+pid=3 before settickets(1001) tickets=1000
+pid=4 before settickets(10) tickets=1000
+cleanup tickets=0
+cleanup tickets=0
+[Inferior 1 (process 1) detached]

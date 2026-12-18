@@ -1,0 +1,62 @@
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ echo lottery
+lottery
+$ ls
+.              1 1 1024
+..             1 1 1024
+README         2 2 2441
+cat            2 3 36840
+echo           2 4 35688
+forktest       2 5 17488
+grep           2 6 40288
+init           2 7 36152
+kill           2 8 35632
+ln             2 9 35424
+ls             2 10 38976
+mkdir          2 11 35672
+rm             2 12 35664
+sh             2 13 58696
+stressfs       2 14 36544
+usertests      2 15 202560
+grind          2 16 52096
+wc             2 17 37832
+zombie         2 18 35032
+logstress      2 19 37608
+forphan        2 20 36432
+dorphan        2 21 35872
+sync           2 22 35088
+tickettest     2 23 37072
+console        3 24 0
+$ tickettest
+settickets(50) expected=0 actual=0 PASS
+settickets(1) expected=0 actual=0 PASS
+settickets(1000) expected=0 actual=0 PASS
+settickets(0) expected=-1 actual=-1 PASS
+settickets(-1) expected=-1 actual=-1 PASS
+settickets(1001) expected=-1 actual=-1 PASS
+fork/wait expected=child exit 0 actual=pid 6 wait 6 exit 0 PASS
+$ usertests preempt
+usertests starting
+test preempt: kill... wait... OK
+ALL TESTS PASSED
+$ usertests exectest
+usertests starting
+test exectest: OK
+ALL TESTS PASSED
+$ usertests forkfork
+usertests starting
+test forkfork: OK
+ALL TESTS PASSED
+$ tickettest
+settickets(50) expected=0 actual=0 PASS
+settickets(1) expected=0 actual=0 PASS
+settickets(1000) expected=0 actual=0 PASS
+settickets(0) expected=-1 actual=-1 PASS
+settickets(-1) expected=-1 actual=-1 PASS
+settickets(1001) expected=-1 actual=-1 PASS
+fork/wait expected=child exit 0 actual=pid 420 wait 420 exit 0 PASS
+$
