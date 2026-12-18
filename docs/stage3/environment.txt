@@ -1,0 +1,5 @@
+Description:	Ubuntu 26.04 LTS
+QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)
+riscv64-unknown-elf-gcc (14.2.0+19) 14.2.0
+GNU Make 4.4.1
+c4ee16165ecce128c953c3ccca14273a526c9b00
