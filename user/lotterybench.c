@@ -15,9 +15,9 @@
 #include "kernel/pstat.h"
 #include "user/user.h"
 
-#define MAXCHILD 3
-#define MAXTRIALS 20
-#define DEFAULT_TICKS 300
+#define MAXCHILD       3
+#define MAXTRIALS      20
+#define DEFAULT_TICKS  300
 #define DEFAULT_TRIALS 5
 #define PARENT_TICKETS 1000
 
@@ -45,8 +45,8 @@ static int share[NSCEN][MAXTRIALS][MAXCHILD];
 static int
 find_slot(struct pstat *ps, int pid)
 {
-  for(int i = 0; i < NPROC; i++)
-    if(ps->inuse[i] && ps->pid[i] == pid)
+  for (int i = 0; i < NPROC; i++)
+    if (ps->inuse[i] && ps->pid[i] == pid)
       return i;
   return -1;
 }
@@ -55,7 +55,7 @@ static void
 spin(void)
 {
   volatile uint64 x = 0;
-  for(;;)
+  for (;;)
     x++;
 }
 
@@ -63,7 +63,7 @@ spin(void)
 static void
 print_pct(int permille)
 {
-  if(permille < 0) {
+  if (permille < 0) {
     printf("-");
     permille = -permille;
   }
@@ -73,11 +73,11 @@ print_pct(int permille)
 static void
 kill_all(int *pids, int n)
 {
-  for(int i = 0; i < n; i++)
-    if(pids[i] > 0)
+  for (int i = 0; i < n; i++)
+    if (pids[i] > 0)
       kill(pids[i]);
-  for(int i = 0; i < n; i++)
-    if(pids[i] > 0)
+  for (int i = 0; i < n; i++)
+    if (pids[i] > 0)
       wait(0);
 }
 
@@ -91,32 +91,32 @@ run_trial(int s, int trial, int interval)
   int delta[MAXCHILD];
   int n = sc->n;
 
-  for(int i = 0; i < n; i++)
+  for (int i = 0; i < n; i++)
     pids[i] = 0;
 
-  if(pipe(ready) < 0 || pipe(start) < 0) {
+  if (pipe(ready) < 0 || pipe(start) < 0) {
     printf("lotterybench: pipe failed\n");
     return -1;
   }
 
-  for(int i = 0; i < n; i++) {
+  for (int i = 0; i < n; i++) {
     int pid = fork();
-    if(pid < 0) {
+    if (pid < 0) {
       printf("lotterybench: fork failed\n");
       close(start[1]);
       kill_all(pids, i);
       return -1;
     }
-    if(pid == 0) {
+    if (pid == 0) {
       char c = 'r';
       char b;
       close(ready[0]);
       close(start[1]);
-      if(settickets(sc->tickets[i]) < 0)
+      if (settickets(sc->tickets[i]) < 0)
         exit(2);
       write(ready[1], &c, 1);
       close(ready[1]);
-      read(start[0], &b, 1);   // blocks until the parent closes start[1]
+      read(start[0], &b, 1); // blocks until the parent closes start[1]
       close(start[0]);
       spin();
     }
@@ -129,10 +129,10 @@ run_trial(int s, int trial, int interval)
   // Wait until every child has set its tickets.
   int got = 0;
   char c;
-  while(got < n && read(ready[0], &c, 1) == 1)
+  while (got < n && read(ready[0], &c, 1) == 1)
     got++;
   close(ready[0]);
-  if(got != n) {
+  if (got != n) {
     printf("lotterybench: only %d of %d children became ready\n", got, n);
     close(start[1]);
     kill_all(pids, n);
@@ -142,13 +142,13 @@ run_trial(int s, int trial, int interval)
   // Release all children at once, then measure.
   close(start[1]);
   int t0 = uptime();
-  if(getpinfo(&before) < 0) {
+  if (getpinfo(&before) < 0) {
     printf("lotterybench: getpinfo failed\n");
     kill_all(pids, n);
     return -1;
   }
   pause(interval);
-  if(getpinfo(&after) < 0) {
+  if (getpinfo(&after) < 0) {
     printf("lotterybench: getpinfo failed\n");
     kill_all(pids, n);
     return -1;
@@ -156,10 +156,10 @@ run_trial(int s, int trial, int interval)
   int t1 = uptime();
 
   int sum = 0;
-  for(int i = 0; i < n; i++) {
+  for (int i = 0; i < n; i++) {
     int a = find_slot(&before, pids[i]);
     int b = find_slot(&after, pids[i]);
-    if(a < 0 || b < 0) {
+    if (a < 0 || b < 0) {
       printf("lotterybench: pid %d missing from snapshot\n", pids[i]);
       kill_all(pids, n);
       return -1;
@@ -170,17 +170,17 @@ run_trial(int s, int trial, int interval)
 
   kill_all(pids, n);
 
-  if(sum <= 0) {
+  if (sum <= 0) {
     printf("lotterybench: children received no ticks\n");
     return -1;
   }
 
-  printf("  trial %d: elapsed %d ticks, measured %d ticks\n",
-         trial + 1, t1 - t0, sum);
-  for(int i = 0; i < n; i++) {
+  printf("  trial %d: elapsed %d ticks, measured %d ticks\n", trial + 1,
+         t1 - t0, sum);
+  for (int i = 0; i < n; i++) {
     share[s][trial][i] = (delta[i] * 1000 + sum / 2) / sum;
-    printf("    child %d (pid %d, %d tickets): %d ticks, share ",
-           i + 1, pids[i], sc->tickets[i], delta[i]);
+    printf("    child %d (pid %d, %d tickets): %d ticks, share ", i + 1,
+           pids[i], sc->tickets[i], delta[i]);
     print_pct(share[s][trial][i]);
     printf("\n");
   }
@@ -193,19 +193,19 @@ summarize(int s, int trials)
   struct scenario *sc = &scenarios[s];
   int total = 0;
 
-  for(int i = 0; i < sc->n; i++)
+  for (int i = 0; i < sc->n; i++)
     total += sc->tickets[i];
 
   printf("  summary %s over %d trials:\n", sc->name, trials);
-  for(int i = 0; i < sc->n; i++) {
+  for (int i = 0; i < sc->n; i++) {
     int expected = (sc->tickets[i] * 1000 + total / 2) / total;
     int sumv = 0, minv = 1000, maxv = 0, abserr = 0;
-    for(int t = 0; t < trials; t++) {
+    for (int t = 0; t < trials; t++) {
       int v = share[s][t][i];
       sumv += v;
-      if(v < minv)
+      if (v < minv)
         minv = v;
-      if(v > maxv)
+      if (v > maxv)
         maxv = v;
       abserr += (v > expected) ? v - expected : expected - v;
     }
@@ -230,29 +230,29 @@ main(int argc, char *argv[])
   int interval = DEFAULT_TICKS;
   int trials = DEFAULT_TRIALS;
 
-  if(argc > 1)
+  if (argc > 1)
     interval = atoi(argv[1]);
-  if(argc > 2)
+  if (argc > 2)
     trials = atoi(argv[2]);
-  if(interval <= 0 || trials <= 0 || trials > MAXTRIALS) {
+  if (interval <= 0 || trials <= 0 || trials > MAXTRIALS) {
     printf("usage: lotterybench [interval_ticks>0] [trials 1-%d]\n", MAXTRIALS);
     exit(1);
   }
 
   // A high parent weight lets the parent run promptly after sleep() so the
   // second snapshot is taken close to the end of the interval.
-  if(settickets(PARENT_TICKETS) < 0) {
+  if (settickets(PARENT_TICKETS) < 0) {
     printf("lotterybench: settickets(%d) failed\n", PARENT_TICKETS);
     exit(1);
   }
 
-  printf("lotterybench: %d ticks per trial, %d trials per scenario\n",
-         interval, trials);
+  printf("lotterybench: %d ticks per trial, %d trials per scenario\n", interval,
+         trials);
 
-  for(int s = 0; s < NSCEN; s++) {
+  for (int s = 0; s < NSCEN; s++) {
     printf("scenario %s\n", scenarios[s].name);
-    for(int t = 0; t < trials; t++) {
-      if(run_trial(s, t, interval) < 0) {
+    for (int t = 0; t < trials; t++) {
+      if (run_trial(s, t, interval) < 0) {
         printf("lotterybench: FAIL in scenario %s trial %d\n",
                scenarios[s].name, t + 1);
         exit(1);
