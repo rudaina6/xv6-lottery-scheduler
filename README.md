@@ -1,7 +1,12 @@
 # CS-333 Module 08 · Lottery scheduler
 
-Stage 1 owner Rudaina. Hiba owns Stage 2 and Aiman owns Stage 3.
-Confirm section, group ID, full names, CMS IDs and instructor revision before submission.
+CS-333 Operating Systems, Fall 2026 · CS-14-C · Gp-C2 · Module 08
+
+| Member | CMS ID | Responsibility |
+|---|---|---|
+| Rudaina Aamir | 509533 | Lottery scheduler, settickets, integration |
+| Hiba Rafique | 501846 | CPU accounting, getpinfo, correctness tests |
+| Aiman Ahmad | 522128 | CPU-share benchmark, experiments and analysis |
 
 The project starts from [MIT xv6-RISC-V](https://github.com/mit-pdos/xv6-riscv/commit/f780d7850765d74cbdcd1fff4b822d8829f7c9bd)
 from the clean Assignment 1 riscv branch. Rudaina's Stage 2 handover records
@@ -11,9 +16,14 @@ See LICENSE and the original README for upstream attribution.
 See the [Stage 2 handover](docs/stage2/HANDOVER.md) for CPU tick accounting,
 `getpinfo()`, and `lotterytest`.
 
-Verified on Ubuntu 24.04.5 LTS, WSL2 6.6.87.1-microsoft-standard-WSL2,
+Stages 1 and 2 were verified on Ubuntu 24.04.5 LTS, WSL2 6.6.87.1-microsoft-standard-WSL2,
 riscv64-unknown-elf-gcc 13.2.0, QEMU 8.2.2 and GNU Make 4.3.
 The build also uses Perl, bc and a host C compiler.
+
+Stage 3 used Ubuntu 26.04 LTS, RISC-V GCC 14.2.0, QEMU 10.2.1 and GNU Make 4.4.1.
+See the [benchmark environment](docs/stage3/environment.txt). The recorded base
+c4ee161 predates the benchmark. Use the integrated tree at 871c27b or later to
+include the benchmark and GCC warning fix.
 
 ## Reproduce
 
@@ -43,8 +53,48 @@ Exit with Ctrl-A then x. For three-CPU compatibility checks, use `make qemu`
 and run `tickettest` and `usertests`. Use `make qemu CPUS=1` for
 `lotterytest` and controlled experiments.
 The final bare `usertests` runs the full suite including slow tests.
-When comparing with the original xv6 baseline, skip both lottery-specific commands.
+When comparing with the original xv6 baseline, skip tickettest, lotterytest and lotterybench.
 See [handover and captured results](docs/stage1/HANDOVER.md).
+
+## Reproduce the CPU-share experiments
+
+Boot with `make qemu CPUS=1`. At the xv6 prompt run the first command in
+two separate boots. In the second boot, run the regression suite above
+before the second command. This gives 26 trials across both ticket ratios.
+
+```text
+lotterybench
+lotterybench 1000 3
+```
+
+The arguments are the interval in ticks and trials per ratio (1–20).
+The defaults are 300 ticks and five trials. Three CPU-bound children
+start together with 100/100/100 or 100/200/300 tickets. The parent reads
+`getpinfo()` before and after sleeping. Each share is the child's increase
+in runtime ticks divided by the sum of all three increases. Pool raw ticks
+across trials at each interval to reproduce the report table.
+
+| Tickets | Expected | 10 trials at 300 ticks | 3 trials at 1,000 ticks |
+|---|---|---|---|
+| 1:1:1 | 33.3%, 33.3%, 33.3% | 32.9%, 33.3%, 33.8% | 33.8%, 33.1%, 33.1% |
+| 1:2:3 | 16.7%, 33.3%, 50.0% | 15.9%, 32.2%, 51.9% | 16.1%, 34.4%, 49.5% |
+
+The longer trials had lower average absolute error. Random draws and
+one-tick resolution make short runs more variable. A positive ticket
+count gives a chance at every eligible draw but no maximum wait.
+
+See [first boot](docs/stage3/stage3_run1.log), [second boot including
+the long trials](docs/stage3/stage3_run2.log) and the [CPU-share chart](docs/stage3/Stage3_CPU_share_chart.png).
+
+## CPU accounting and checks
+
+Both timer paths in `kernel/trap.c` charge one tick to the running
+process before preemption. A child starts at zero and exec preserves
+the counter. Syscall 24, `getpinfo()`, copies out a snapshot defined in
+`kernel/pstat.h`. Each row is locked separately, so match processes by PID.
+The [Stage 2 verification record](docs/stage2/verification.txt) documents
+the checks. Expect 7/7 for tickettest, 42/42 for lotterytest on one CPU
+and ALL TESTS PASSED for the full usertests suite.
 
 ## What changed
 
